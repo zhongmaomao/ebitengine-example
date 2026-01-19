@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>扫雷 - Minesweeper</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 0 0 20px rgba(100, 150, 255, 0.5);
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #game-canvas {
+            display: block;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+        
+        .instructions p {
+            margin: 5px 0;
+        }
+        
+        .key {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #00d9ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>💣 扫雷 Minesweeper</h1>
+    <div class="game-container">
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>游戏加载中...</p>
+        </div>
+        <canvas id="game-canvas" style="display: none;"></canvas>
+    </div>
+    <div class="instructions">
+        <p><span class="key">左键</span> 揭开格子 | <span class="key">右键</span> 标记旗帜 | <span class="key">R</span> 重新开始</p>
+    </div>
+
+    <script src="wasm_exec.js"></script>
+    <script>
+        const go = new Go();
+        const canvas = document.getElementById('game-canvas');
+        const loading = document.getElementById('loading');
+        
+        WebAssembly.instantiateStreaming(fetch('game.wasm'), go.importObject)
+            .then(result => {
+                loading.style.display = 'none';
+                canvas.style.display = 'block';
+                go.run(result.instance);
+            })
+            .catch(err => {
+                loading.innerHTML = '<p style="color: #ff6b6b;">加载失败: ' + err.message + '</p>';
+                console.error('Failed to load WASM:', err);
+            });
+    </script>
+</body>
+</html>
